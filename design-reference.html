@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Date Draft — Mobile (390 × N)</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  /* =========================================================
+     DATE DRAFT — DESIGN TOKENS (locked from round one)
+     ========================================================= */
+  :root {
+    /* Color */
+    --bg:            #F2EFE9;
+    --surface:       #FBF8F3;
+    --surface-sunk:  #EAE4D8;
+    --ink:           #1F1B16;
+    --ink-muted:     #6B6358;
+    --ink-soft:      #9A9085;
+    --border:        #E2DACC;
+    --border-strong: #CFC4B0;
+    --accent:        #B5572E;
+    --accent-press:  #9C4A26;
+    --accent-ink:    #FBF8F3;
+    --accent-soft:   #EBD9CB;
+
+    /* Type */
+    --serif: "Fraunces", "Iowan Old Style", "Cambria", Georgia, serif;
+    --sans:  "Inter Tight", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    --tr-display:  -0.018em;
+    --tr-headline: -0.012em;
+    --tr-activity: -0.01em;
+    --tr-body:     -0.005em;
+    --tr-micro:     0.08em;
+
+    /* Spacing / radius */
+    --r-card: 8px;
+    --r-input: 6px;
+    --r-button: 6px;
+    --r-chip: 999px;
+  }
+
+  html, body {
+    background: #ECE7DC;          /* Page chrome a touch deeper than --bg so phones sit on something */
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+    letter-spacing: var(--tr-body);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ---------- Type utilities ---------- */
+  .t-masthead   { font-family: var(--serif); font-weight: 500; font-size: 32px; line-height: 1.1; letter-spacing: var(--tr-display); font-variation-settings: "opsz" 96; }
+  .t-detail-h   { font-family: var(--serif); font-weight: 500; font-size: 32px; line-height: 1.1;  letter-spacing: var(--tr-display); font-variation-settings: "opsz" 96; }
+  .t-onboard-h  { font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 1.1;  letter-spacing: var(--tr-display); font-variation-settings: "opsz" 96; }
+  .t-activity-xl{ font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 1.15; letter-spacing: var(--tr-activity); font-variation-settings: "opsz" 60; }
+  .t-activity   { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.2;  letter-spacing: var(--tr-activity); font-variation-settings: "opsz" 36; }
+  .t-body       { font-family: var(--sans); font-weight: 400; font-size: 15px; line-height: 1.5; letter-spacing: var(--tr-body); }
+  .t-meta       { font-family: var(--sans); font-weight: 400; font-size: 13px; line-height: 1.4; letter-spacing: var(--tr-body); color: var(--ink-muted); }
+  .t-byline     { font-family: var(--sans); font-weight: 400; font-size: 13px; line-height: 1.3; color: var(--ink-soft); }
+  .t-micro      { font-family: var(--sans); font-weight: 500; font-size: 11px; line-height: 1.3; letter-spacing: var(--tr-micro); text-transform: uppercase; color: var(--ink-muted); }
+
+  .wordmark { font-family: var(--serif); font-weight: 500; font-size: 19px; letter-spacing: -0.015em; color: var(--ink); font-variation-settings: "opsz" 36; }
+  .wordmark .dot { color: var(--accent); }
+
+  /* =========================================================
+     PHONE FRAME — PNG mockup overlay
+     PNG (iphone.png) is 363×641 px, displayed at 640×1130 (scale ×1.763).
+     Measured screen area within PNG at display scale:
+       top: 116px  left: 125px  width: 390px  height: 873px
+     ========================================================= */
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 80px;
+    padding: 64px 0 96px;
+  }
+  .phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .phone-tag  {
+    font-family: var(--sans); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #8A8275;
+    display: inline-flex; gap: 10px; align-items: center;
+  }
+  .phone-tag .num {
+    border: 1px solid var(--border-strong); background: var(--surface);
+    color: var(--ink); padding: 3px 10px; border-radius: 999px;
+  }
+
+  /* Outer container sized to the PNG at 640px display width */
+  .phone {
+    position: relative;
+    width: 640px;
+    height: 1130px;
+  }
+
+  /* PNG overlay — on top, passes all pointer events through */
+  .phone-img {
+    position: absolute;
+    top: 0; left: 0;
+    width: 640px;
+    height: 1130px;
+    pointer-events: none;
+    user-select: none;
+    z-index: 10;
+    display: block;
+  }
+
+  /* Screen content — absolute layer inside the PNG transparent screen area */
+  .phone-screen {
+    position: absolute;
+    top: 116px;
+    left: 125px;
+    width: 390px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  /* Status bar — time/icons sit either side of the PNG notch */
+  .statusbar {
+    position: relative; z-index: 5;
+    height: 48px;
+    padding: 14px 32px 0;
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--ink); letter-spacing: -0.005em;
+  }
+  .statusbar .icons { display: flex; align-items: center; gap: 6px; color: var(--ink); }
+
+  /* Notch drawn by PNG — hide the CSS element */
+  .notch { display: none; }
+
+  .home-indicator {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    width: 134px; height: 5px; background: var(--ink); opacity: 0.85; border-radius: 999px; z-index: 5;
+  }
+
+  /* In-app top bar (below status bar) */
+  .appbar {
+    height: 52px;
+    padding: 0 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .navlinks { display: flex; align-items: center; gap: 18px; }
+  .navlink {
+    font-family: var(--sans); font-weight: 500; font-size: 13px; letter-spacing: -0.005em;
+    color: var(--ink-muted); position: relative;
+  }
+  .navlink.is-active { color: var(--ink); }
+  .navlink.is-active::after {
+    content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%);
+    width: 4px; height: 4px; border-radius: 999px; background: var(--accent);
+  }
+
+  /* =========================================================
+     BUTTONS  (with pressed + post-tap states)
+     ========================================================= */
+  .btn {
+    font-family: var(--sans); font-weight: 500; font-size: 15px; letter-spacing: -0.005em;
+    border-radius: var(--r-button);
+    padding: 14px 18px;
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 1px solid transparent;
+    transition: background-color .12s ease, color .12s ease, border-color .12s ease;
+    user-select: none;
+  }
+  .btn-block { width: 100%; }
+
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-primary:hover { background: var(--accent-press); }
+  .btn-primary:active { background: var(--accent-press); }
+
+  /* Quiet "I'm in" used on cards 2–6 */
+  .btn-quiet {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--border-strong);
+  }
+  .btn-quiet:hover { border-color: var(--accent); color: var(--accent); }
+  /* Pressed: explicit accent-soft fill under the outline (not opacity) */
+  .btn-quiet:active,
+  .btn-quiet[data-pressed="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  /* Post-tap "Requested" — filled terracotta */
+  .btn-quiet[data-state="requested"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    cursor: default;
+    pointer-events: none;
+  }
+  .btn-quiet[data-state="requested"]::before {
+    content: "";
+    width: 6px; height: 6px; border-radius: 999px;
+    background: var(--accent-ink);
+    margin-right: 2px;
+  }
+  .btn-quiet[data-state="requested"]:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* =========================================================
+     INPUTS — focus spec from round one is preserved
+     ========================================================= */
+  .field-label {
+    font-family: var(--sans); font-size: 11px; line-height: 1.3; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-muted);
+    transition: color .15s ease; display: block; margin-bottom: 8px;
+  }
+  .field {
+    width: 100%; background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-input);
+    padding: 14px 14px;
+    font-family: var(--sans); font-size: 15px; color: var(--ink); letter-spacing: -0.005em;
+    transition: border-color .15s ease;
+    outline: none; box-shadow: none;
+  }
+  .field::placeholder { color: var(--ink-soft); }
+  .field:focus, .field:focus-visible {
+    outline: none;
+    border: 1px solid var(--border-strong);
+    box-shadow: none;
+  }
+  .field-group:focus-within .field-label { color: var(--ink); }
+  .field-sunk { background: var(--surface-sunk); border-color: var(--border); }
+
+  /* =========================================================
+     CHIPS
+     ========================================================= */
+  .chip {
+    font-family: var(--sans); font-weight: 500; font-size: 13px; letter-spacing: -0.005em;
+    color: var(--ink); background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--r-chip);
+    padding: 9px 13px; cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  /* =========================================================
+     CARDS
+     ========================================================= */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+  }
+
+  /* Featured (first) feed card */
+  .card-featured {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 22px 22px 20px;
+    position: relative;
+  }
+  .pill-new {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: transparent; color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-family: var(--sans); font-weight: 500; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .pill-new::before {
+    content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--accent);
+  }
+
+  /* Standard feed card */
+  .card-feed {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    padding: 20px 22px 18px;
+  }
+
+  /* Section opener (eyebrow + tick rule) — magazine flourish */
+  .section-rule {
+    height: 1px; background: var(--border); position: relative; margin-top: 30px;
+  }
+  .section-rule::before {
+    content: ""; position: absolute; left: 0; top: -1px; width: 56px; height: 3px; background: var(--accent);
+  }
+
+  /* =========================================================
+     CHAT
+     ========================================================= */
+  .msg {
+    max-width: 78%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 15px;
+    line-height: 1.4;
+    letter-spacing: -0.005em;
+  }
+  .msg-them { background: var(--surface-sunk); color: var(--ink); border-top-left-radius: 4px; }
+  .msg-mine { background: var(--accent); color: var(--accent-ink); border-top-right-radius: 4px; }
+
+  /* =========================================================
+     STAGE LABEL
+     ========================================================= */
+  .stage-header {
+    text-align: center; padding: 16px 0 0;
+  }
+  .stage-header h1 {
+    font-family: var(--serif); font-weight: 500; font-size: 28px; letter-spacing: -0.018em;
+    color: var(--ink); font-variation-settings: "opsz" 96;
+  }
+  .stage-header p {
+    font-family: var(--sans); font-size: 13px; color: var(--ink-muted); margin-top: 8px;
+  }
+
+  /* SVG icon helpers — kept tiny, terracotta-only on accent moments */
+  .ico { width: 16px; height: 16px; stroke-width: 1.6; }
+
+</style>
+</head>
+<body>
+
+<header class="stage-header">
+  <span class="t-micro" style="color: var(--accent); display:inline-block; margin-bottom: 12px;">Round Two · Mobile</span>
+  <h1>Date Draft on a phone.</h1>
+  <p>Four screens at 390 × native height. Visual identity locked from round one.</p>
+</header>
+
+<div class="stage">
+
+  <!-- =====================================================
+       SCREEN 01 · FEED
+       ===================================================== -->
+  <div class="phone-wrap">
+    <div class="phone-tag"><span class="num">01</span> Feed</div>
+    <div class="phone">
+      <div class="phone-screen" style="height: 1180px;">
+        <div class="notch"></div>
+        <div class="statusbar">
+          <span>9:41</span>
+          <div class="icons">
+            <!-- signal -->
+            <svg width="18" height="11" viewBox="0 0 18 11" fill="none"><rect x="0" y="7" width="3" height="4" rx="0.5" fill="currentColor"/><rect x="5" y="5" width="3" height="6" rx="0.5" fill="currentColor"/><rect x="10" y="3" width="3" height="8" rx="0.5" fill="currentColor"/><rect x="15" y="0" width="3" height="11" rx="0.5" fill="currentColor"/></svg>
+            <!-- wifi -->
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M8 11l-2-2a2.83 2.83 0 014 0l-2 2zM8 7L4.5 3.5a5 5 0 017 0L8 7zM8 3L1 -4a10 10 0 0114 0L8 3z" fill="currentColor"/></svg>
+            <!-- battery -->
+            <svg width="25" height="11" viewBox="0 0 25 11" fill="none"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" stroke="currentColor" fill="none"/><rect x="2" y="2" width="18" height="7" rx="1" fill="currentColor"/><rect x="22.5" y="3.5" width="2" height="4" rx="1" fill="currentColor"/></svg>
+          </div>
+        </div>
+
+        <!-- Appbar -->
+        <div class="appbar">
+          <span class="wordmark">Date<span class="dot">.</span> Draft</span>
+          <div class="navlinks">
+            <a class="navlink is-active">Feed</a>
+            <a class="navlink">Inbox</a>
+            <a class="navlink">Account</a>
+          </div>
+        </div>
+
+        <!-- Masthead -->
+        <div style="padding: 32px 22px 0;">
+          <div class="t-micro" style="display:inline-flex; align-items:center; gap:8px;">
+            <span style="width:6px;height:6px;border-radius:999px;background:var(--accent);"></span>
+            Toronto · This week
+          </div>
+          <h1 class="t-masthead" style="margin-top: 14px; max-width: 12ch;">
+            Plans people are posting in Toronto.
+          </h1>
+          <div class="section-rule"></div>
+        </div>
+
+        <!-- Cards -->
+        <div style="padding: 28px 22px 32px; display: flex; flex-direction: column; gap: 16px;">
+
+          <!-- FEATURED -->
+          <article class="card-featured" data-featured>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap: 12px;">
+              <span class="t-micro" style="white-space: nowrap;">Featured</span>
+              <span class="pill-new" id="featured-pill">Posted today</span>
+            </div>
+            <div class="t-activity-xl" style="margin-top: 16px;">
+              Coffee and a long walk along the waterfront.
+            </div>
+            <div class="t-meta" style="margin-top: 14px;">Harbourfront · Saturday afternoon</div>
+            <div class="t-byline" style="margin-top: 6px;">Maya, 27</div>
+            <button class="btn btn-primary btn-block" style="margin-top: 22px;">I'm in</button>
+          </article>
+
+          <!-- 2 -->
+          <article class="card-feed">
+            <div class="t-activity">Bookstore browsing at Type Books, then a drink nearby.</div>
+            <div class="t-meta" style="margin-top: 10px;">Annex · Sunday evening</div>
+            <div class="t-byline" style="margin-top: 6px;">Daniel, 29</div>
+            <button class="btn btn-quiet btn-block tap-im-in" style="margin-top: 18px;">I'm in</button>
+          </article>
+
+          <!-- 3 -->
+          <article class="card-feed">
+            <div class="t-activity">Pottery painting in the afternoon.</div>
+            <div class="t-meta" style="margin-top: 10px;">Kensington Market · Saturday</div>
+            <div class="t-byline" style="margin-top: 6px;">Priya, 26</div>
+            <button class="btn btn-quiet btn-block tap-im-in" data-state="requested" style="margin-top: 18px;">Requested</button>
+          </article>
+
+          <!-- 4 -->
+          <article class="card-feed">
+            <div class="t-activity">Catch the new exhibit at the AGO and grab dinner after.</div>
+            <div class="t-meta" style="margin-top: 10px;">Downtown · Friday evening</div>
+            <div class="t-byline" style="margin-top: 6px;">Alex, 31</div>
+            <button class="btn btn-quiet btn-block tap-im-in" style="margin-top: 18px;">I'm in</button>
+          </article>
+
+          <!-- 5 -->
+          <article class="card-feed">
+            <div class="t-activity">Morning run along the Don Valley, then breakfast.</div>
+            <div class="t-meta" style="margin-top: 10px;">Riverdale · Saturday morning</div>
+            <div class="t-byline" style="margin-top: 6px;">Jordan, 28</div>
+            <button class="btn btn-quiet btn-block tap-im-in" style="margin-top: 18px;">I'm in</button>
+          </article>
+
+          <!-- 6 -->
+          <article class="card-feed">
+            <div class="t-activity">Vintage shopping, then dumplings.</div>
+            <div class="t-meta" style="margin-top: 10px;">Chinatown · Sunday afternoon</div>
+            <div class="t-byline" style="margin-top: 6px;">Sam, 30</div>
+            <button class="btn btn-quiet btn-block tap-im-in" style="margin-top: 18px;">I'm in</button>
+          </article>
+
+        </div>
+
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================
+       SCREEN 02 · DRAFT DETAIL
+       ===================================================== -->
+  <div class="phone-wrap">
+    <div class="phone-tag"><span class="num">02</span> Draft detail</div>
+    <div class="phone">
+      <div class="phone-screen" style="height: 780px;">
+        <div class="notch"></div>
+        <div class="statusbar">
+          <span>9:41</span>
+          <div class="icons">
+            <svg width="18" height="11" viewBox="0 0 18 11" fill="none"><rect x="0" y="7" width="3" height="4" rx="0.5" fill="currentColor"/><rect x="5" y="5" width="3" height="6" rx="0.5" fill="currentColor"/><rect x="10" y="3" width="3" height="8" rx="0.5" fill="currentColor"/><rect x="15" y="0" width="3" height="11" rx="0.5" fill="currentColor"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M8 11l-2-2a2.83 2.83 0 014 0l-2 2zM8 7L4.5 3.5a5 5 0 017 0L8 7zM8 3L1 -4a10 10 0 0114 0L8 3z" fill="currentColor"/></svg>
+            <svg width="25" height="11" viewBox="0 0 25 11" fill="none"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" stroke="currentColor" fill="none"/><rect x="2" y="2" width="18" height="7" rx="1" fill="currentColor"/><rect x="22.5" y="3.5" width="2" height="4" rx="1" fill="currentColor"/></svg>
+          </div>
+        </div>
+
+        <!-- App bar with back -->
+        <div class="appbar">
+          <a class="navlink" style="display:inline-flex; align-items:center; gap:6px; color: var(--ink-muted);">
+            <span aria-hidden="true">←</span> Feed
+          </a>
+          <span class="t-micro">Draft</span>
+        </div>
+
+        <div style="padding: 28px 22px 140px;">
+          <div class="t-micro">Posted Tuesday · Maya, 27</div>
+          <h1 class="t-detail-h" style="margin-top: 16px;">
+            Coffee and a long walk along the waterfront.
+          </h1>
+          <div class="t-meta" style="margin-top: 14px; font-size: 14px;">
+            Harbourfront · Saturday afternoon
+          </div>
+
+          <div style="margin-top: 28px; padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;">
+            <div class="t-micro" style="margin-bottom: 10px;">From Maya</div>
+            <p class="t-body">I love the boardwalk in late autumn. Open to anyone who likes a slow pace and good conversation.</p>
+          </div>
+        </div>
+
+        <!-- Sticky bottom action bar -->
+        <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 22px 28px; background: linear-gradient(to top, var(--bg) 70%, rgba(242,239,233,0)); border-top: 1px solid var(--border);">
+          <div class="t-meta" style="text-align: center; font-size: 12px; margin-bottom: 10px;">
+            Tap to request. Specifics get exchanged after we both opt in.
+          </div>
+          <button class="btn btn-primary btn-block" style="font-size: 16px; padding: 16px;">I'm in</button>
+        </div>
+
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================
+       SCREEN 03 · ONBOARDING DRAFT CREATION
+       ===================================================== -->
+  <div class="phone-wrap">
+    <div class="phone-tag"><span class="num">03</span> First draft</div>
+    <div class="phone">
+      <div class="phone-screen" style="height: 880px;">
+        <div class="notch"></div>
+        <div class="statusbar">
+          <span>9:41</span>
+          <div class="icons">
+            <svg width="18" height="11" viewBox="0 0 18 11" fill="none"><rect x="0" y="7" width="3" height="4" rx="0.5" fill="currentColor"/><rect x="5" y="5" width="3" height="6" rx="0.5" fill="currentColor"/><rect x="10" y="3" width="3" height="8" rx="0.5" fill="currentColor"/><rect x="15" y="0" width="3" height="11" rx="0.5" fill="currentColor"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M8 11l-2-2a2.83 2.83 0 014 0l-2 2zM8 7L4.5 3.5a5 5 0 017 0L8 7zM8 3L1 -4a10 10 0 0114 0L8 3z" fill="currentColor"/></svg>
+            <svg width="25" height="11" viewBox="0 0 25 11" fill="none"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" stroke="currentColor" fill="none"/><rect x="2" y="2" width="18" height="7" rx="1" fill="currentColor"/><rect x="22.5" y="3.5" width="2" height="4" rx="1" fill="currentColor"/></svg>
+          </div>
+        </div>
+
+        <div class="appbar">
+          <a class="navlink" style="color: var(--ink-muted);">Skip</a>
+          <span class="t-micro">
+            Step <span style="color: var(--accent);">3</span> / 3
+          </span>
+        </div>
+
+        <div style="padding: 28px 22px 110px;">
+          <div class="t-micro">Your first draft</div>
+          <h1 class="t-onboard-h" style="margin-top: 14px; max-width: 14ch;">
+            Post a date you actually want to go on.
+          </h1>
+          <p class="t-body" style="margin-top: 14px; color: var(--ink-muted); max-width: 38ch;">
+            On Date Draft, the plan is the profile. Write the thing you'd genuinely do this weekend.
+          </p>
+
+          <div style="margin-top: 32px; display: flex; flex-direction: column; gap: 20px;">
+            <div class="field-group">
+              <label class="field-label" for="m-activity">Activity</label>
+              <input id="m-activity" class="field" type="text" value="Coffee and a long walk along the waterfront" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="m-area">Area</label>
+              <input id="m-area" class="field" type="text" placeholder="Neighbourhood" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="m-time">Time window</label>
+              <input id="m-time" class="field" type="text" placeholder="e.g. Saturday afternoon" />
+            </div>
+          </div>
+
+          <div style="margin-top: 28px;">
+            <div class="t-micro" style="margin-bottom: 12px;">Or start from a template</div>
+            <div style="display:flex; flex-wrap: wrap; gap: 8px;">
+              <button class="chip" aria-pressed="true">Coffee and a walk</button>
+              <button class="chip">Bookstore then a drink</button>
+              <button class="chip">Museum and a meal</button>
+              <button class="chip">Morning run</button>
+              <button class="chip">Pottery class</button>
+              <button class="chip">Vintage shopping</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky footer -->
+        <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 22px 28px; background: var(--bg); border-top: 1px solid var(--border);">
+          <button class="btn btn-primary btn-block" style="font-size: 16px; padding: 16px;">Post draft</button>
+        </div>
+
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================
+       SCREEN 04 · DATE PLAN
+       ===================================================== -->
+  <div class="phone-wrap">
+    <div class="phone-tag"><span class="num">04</span> Date plan</div>
+    <div class="phone">
+      <div class="phone-screen" style="height: 920px;">
+        <div class="notch"></div>
+        <div class="statusbar">
+          <span>9:41</span>
+          <div class="icons">
+            <svg width="18" height="11" viewBox="0 0 18 11" fill="none"><rect x="0" y="7" width="3" height="4" rx="0.5" fill="currentColor"/><rect x="5" y="5" width="3" height="6" rx="0.5" fill="currentColor"/><rect x="10" y="3" width="3" height="8" rx="0.5" fill="currentColor"/><rect x="15" y="0" width="3" height="11" rx="0.5" fill="currentColor"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M8 11l-2-2a2.83 2.83 0 014 0l-2 2zM8 7L4.5 3.5a5 5 0 017 0L8 7zM8 3L1 -4a10 10 0 0114 0L8 3z" fill="currentColor"/></svg>
+            <svg width="25" height="11" viewBox="0 0 25 11" fill="none"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" stroke="currentColor" fill="none"/><rect x="2" y="2" width="18" height="7" rx="1" fill="currentColor"/><rect x="22.5" y="3.5" width="2" height="4" rx="1" fill="currentColor"/></svg>
+          </div>
+        </div>
+
+        <div class="appbar">
+          <a class="navlink" style="display:inline-flex; align-items:center; gap:6px; color: var(--ink-muted);">
+            <span aria-hidden="true">←</span> Inbox
+          </a>
+          <span class="t-micro" style="display:inline-flex; align-items:center; gap:6px;">
+            <span style="width:6px;height:6px;border-radius:999px;background:var(--accent);"></span>
+            Plan confirmed
+          </span>
+        </div>
+
+        <!-- Confirm-specifics modal card (dismissible) -->
+        <div id="confirm-card" style="margin: 16px 16px 0; padding: 16px 16px 14px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px;">
+          <div style="display:flex; align-items:center; justify-content: space-between; gap:12px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="width:6px;height:6px;border-radius:999px;background:var(--accent);"></span>
+              <span class="t-micro" style="color: var(--ink);">Set the specifics</span>
+            </div>
+            <button id="confirm-dismiss" aria-label="Dismiss" style="background:none;border:none;color:var(--ink-muted);font-size:18px;cursor:pointer; line-height:1;">×</button>
+          </div>
+          <div style="display:flex; flex-direction: column; gap: 10px; margin-top: 12px;">
+            <input class="field field-sunk" type="text" placeholder="Exact venue" style="padding: 11px 12px; font-size: 14px;" />
+            <input class="field field-sunk" type="text" placeholder="Exact time" style="padding: 11px 12px; font-size: 14px;" />
+          </div>
+          <div style="display:flex; align-items:center; justify-content: space-between; margin-top: 12px; gap: 12px;">
+            <span class="t-meta" style="font-size: 11px;">Only the two of you can see this.</span>
+            <button class="btn btn-primary" style="font-size: 13px; padding: 8px 14px;">Save</button>
+          </div>
+        </div>
+
+        <!-- Plan headline -->
+        <div style="padding: 24px 22px 14px;">
+          <h1 class="t-detail-h" style="font-size: 28px;">
+            Coffee and a long walk along the waterfront.
+          </h1>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; margin-top: 18px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+            <div style="padding: 12px 12px 12px 0; border-right: 1px solid var(--border);">
+              <div class="t-micro" style="margin-bottom: 4px;">Drafted by</div>
+              <div class="t-body" style="font-weight: 500;">Maya, 27</div>
+            </div>
+            <div style="padding: 12px 0 12px 12px;">
+              <div class="t-micro" style="margin-bottom: 4px;">Joined</div>
+              <div class="t-body" style="font-weight: 500;">Ben, 28</div>
+            </div>
+          </div>
+          <div class="t-meta" style="margin-top: 12px;">Harbourfront · Saturday afternoon</div>
+        </div>
+
+        <!-- Chat (primary surface) -->
+        <div style="padding: 8px 16px 96px;">
+          <div class="t-micro" style="padding: 0 6px 10px;">Conversation</div>
+          <div style="display:flex; flex-direction: column; gap: 8px;">
+            <div style="display:flex; justify-content: flex-start;">
+              <div class="msg msg-them">Hey! Glad you're up for this. Boxcar Social good as the meeting spot?</div>
+            </div>
+            <div style="display:flex; justify-content: flex-end;">
+              <div class="msg msg-mine">Perfect. 2:30 work? I can grab the table.</div>
+            </div>
+            <div style="display:flex; justify-content: flex-start;">
+              <div class="msg msg-them">Done. See you Saturday — I'll be the one with the green tote.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky message input -->
+        <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 26px; background: var(--bg); border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: center;">
+          <input class="field field-sunk" type="text" placeholder="Send a message…" style="flex: 1; padding: 11px 14px; font-size: 14px;" />
+          <button class="btn btn-primary" style="font-size: 14px; padding: 11px 16px;">Send</button>
+        </div>
+
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================
+       SCREEN 05 · INBOX  (additive)
+       ===================================================== -->
+  <div class="phone-wrap">
+    <div class="phone-tag"><span class="num">05</span> Inbox</div>
+    <div class="phone">
+      <div class="phone-screen" style="height: 1280px;">
+        <div class="notch"></div>
+        <div class="statusbar">
+          <span>9:41</span>
+          <div class="icons">
+            <svg width="18" height="11" viewBox="0 0 18 11" fill="none"><rect x="0" y="7" width="3" height="4" rx="0.5" fill="currentColor"/><rect x="5" y="5" width="3" height="6" rx="0.5" fill="currentColor"/><rect x="10" y="3" width="3" height="8" rx="0.5" fill="currentColor"/><rect x="15" y="0" width="3" height="11" rx="0.5" fill="currentColor"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M8 11l-2-2a2.83 2.83 0 014 0l-2 2zM8 7L4.5 3.5a5 5 0 017 0L8 7zM8 3L1 -4a10 10 0 0114 0L8 3z" fill="currentColor"/></svg>
+            <svg width="25" height="11" viewBox="0 0 25 11" fill="none"><rect x="0.5" y="0.5" width="21" height="10" rx="2.5" stroke="currentColor" fill="none"/><rect x="2" y="2" width="18" height="7" rx="1" fill="currentColor"/><rect x="22.5" y="3.5" width="2" height="4" rx="1" fill="currentColor"/></svg>
+          </div>
+        </div>
+
+        <div class="appbar">
+          <span class="wordmark">Date<span class="dot">.</span> Draft</span>
+          <div class="navlinks">
+            <a class="navlink">Feed</a>
+            <a class="navlink is-active">Inbox</a>
+            <a class="navlink">Account</a>
+          </div>
+        </div>
+
+        <!-- Page header -->
+        <div style="padding: 28px 22px 0;">
+          <div class="t-micro">Inbox</div>
+          <h1 class="t-masthead" style="margin-top: 12px; max-width: 14ch;">What's moving.</h1>
+          <div class="section-rule"></div>
+        </div>
+
+        <!-- Section A · Requests on your drafts -->
+        <div style="padding: 24px 22px 0;">
+          <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom: 14px;">
+            <div class="t-micro" style="color: var(--ink);">Requests on your drafts</div>
+            <span class="t-meta" style="font-size: 12px;">2 new</span>
+          </div>
+
+          <div style="display:flex; flex-direction: column; gap: 12px;">
+            <article class="card-feed" style="padding: 18px 18px 16px;">
+              <div class="t-byline" style="color: var(--ink-muted); font-weight: 500; font-size: 13px;">Ben, 28 · wants in on</div>
+              <div class="t-activity" style="font-size: 22px; line-height: 1.2; margin-top: 6px;">Coffee and a long walk along the waterfront.</div>
+              <div style="display: flex; gap: 10px; margin-top: 16px;">
+                <button class="btn btn-primary" style="flex: 1; padding: 11px 14px; font-size: 14px;">Accept</button>
+                <button class="btn btn-quiet" style="flex: 1; padding: 11px 14px; font-size: 14px;">Pass</button>
+              </div>
+            </article>
+
+            <article class="card-feed" style="padding: 18px 18px 16px;">
+              <div class="t-byline" style="color: var(--ink-muted); font-weight: 500; font-size: 13px;">Renee, 30 · wants in on</div>
+              <div class="t-activity" style="font-size: 22px; line-height: 1.2; margin-top: 6px;">Coffee and a long walk along the waterfront.</div>
+              <div style="display: flex; gap: 10px; margin-top: 16px;">
+                <button class="btn btn-primary" style="flex: 1; padding: 11px 14px; font-size: 14px;">Accept</button>
+                <button class="btn btn-quiet" style="flex: 1; padding: 11px 14px; font-size: 14px;">Pass</button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Empty-state spec note (not visible UI):
+               When zero requests, replace the cards with:
+               <div class="t-meta" style="padding: 18px 4px;">Nothing new yet. Your drafts are still open.</div>
+          -->
+        </div>
+
+        <!-- Hairline divider between sections -->
+        <div style="height: 1px; background: var(--border); margin: 28px 22px 0;"></div>
+
+        <!-- Section B · Drafts you've requested -->
+        <div style="padding: 24px 22px 28px;">
+          <div class="t-micro" style="color: var(--ink); margin-bottom: 14px;">Drafts you've requested</div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+
+            <!-- ACCEPTED entry: terracotta left-border + "New" indicator + tappable -->
+            <a class="card-feed" role="button" style="
+                display: block; text-decoration: none;
+                padding: 16px 16px 16px 18px;
+                border-left: 2px solid var(--accent);
+                border-radius: 8px;
+                cursor: pointer;
+              ">
+              <div style="display:flex; align-items: flex-start; justify-content: space-between; gap: 12px;">
+                <div style="flex: 1; min-width: 0;">
+                  <div class="t-activity" style="font-size: 19px; line-height: 1.25;">Bookstore browsing at Type Books, then a drink nearby.</div>
+                  <div style="display:flex; align-items:center; gap: 8px; margin-top: 8px;">
+                    <span class="pill-new" style="padding: 3px 8px; font-size: 10px;">New</span>
+                    <span class="t-meta" style="font-size: 12px;">Annex · Sunday evening</span>
+                  </div>
+                  <div class="t-byline" style="margin-top: 6px;">Daniel, 29</div>
+                </div>
+                <span style="
+                    flex-shrink: 0;
+                    display:inline-flex; align-items:center; gap: 4px;
+                    background: var(--accent); color: var(--accent-ink);
+                    border-radius: 999px; padding: 4px 10px;
+                    font-family: var(--sans); font-weight: 500; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+                  ">Accepted <span aria-hidden="true" style="font-size: 12px;">›</span></span>
+              </div>
+            </a>
+
+            <!-- PENDING -->
+            <article class="card-feed" style="padding: 16px 18px;">
+              <div style="display:flex; align-items: flex-start; justify-content: space-between; gap: 12px;">
+                <div style="flex: 1; min-width: 0;">
+                  <div class="t-activity" style="font-size: 19px; line-height: 1.25;">Pottery painting in the afternoon.</div>
+                  <div class="t-meta" style="margin-top: 8px; font-size: 12px;">Kensington Market · Saturday</div>
+                  <div class="t-byline" style="margin-top: 6px;">Priya, 26</div>
+                </div>
+                <span style="
+                    flex-shrink: 0;
+                    background: transparent; color: var(--ink-muted);
+                    border: 1px solid var(--border-strong);
+                    border-radius: 999px; padding: 4px 10px;
+                    font-family: var(--sans); font-weight: 500; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+                  ">Pending</span>
+              </div>
+            </article>
+
+            <!-- PENDING -->
+            <article class="card-feed" style="padding: 16px 18px;">
+              <div style="display:flex; align-items: flex-start; justify-content: space-between; gap: 12px;">
+                <div style="flex: 1; min-width: 0;">
+                  <div class="t-activity" style="font-size: 19px; line-height: 1.25;">Catch the new exhibit at the AGO and grab dinner after.</div>
+                  <div class="t-meta" style="margin-top: 8px; font-size: 12px;">Downtown · Friday evening</div>
+                  <div class="t-byline" style="margin-top: 6px;">Alex, 31</div>
+                </div>
+                <span style="
+                    flex-shrink: 0;
+                    background: transparent; color: var(--ink-muted);
+                    border: 1px solid var(--border-strong);
+                    border-radius: 999px; padding: 4px 10px;
+                    font-family: var(--sans); font-weight: 500; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+                  ">Pending</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="t-meta" style="margin-top: 16px; font-size: 12px;">Expired drafts are removed automatically.</div>
+        </div>
+
+        <div class="home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   ADAPTIVE "POSTED" PILL
+   Copy depends on actual draft age:
+     0 days  -> "Posted today"
+     1 day   -> "Posted yesterday"
+     2-7     -> "Posted this week"
+     >7      -> pill removed entirely
+   Demo: change FEATURED_POST_DATE to test.
+   ============================================================ */
+(function () {
+  // Demo seed: today by default. Replace with a real ISO date string in production.
+  const FEATURED_POST_DATE = new Date(); // e.g. new Date('2026-04-25')
+
+  const pill = document.getElementById('featured-pill');
+  if (!pill) return;
+
+  const startOfDay = (d) => { const x = new Date(d); x.setHours(0,0,0,0); return x; };
+  const today = startOfDay(new Date());
+  const posted = startOfDay(FEATURED_POST_DATE);
+  const days = Math.round((today - posted) / 86400000);
+
+  if (days <= 0)        pill.textContent = 'Posted today';
+  else if (days === 1)  pill.textContent = 'Posted yesterday';
+  else if (days <= 7)   pill.textContent = 'Posted this week';
+  else                  pill.remove(); // featured stays larger; pill simply absent
+})();
+
+/* ============================================================
+   "I'M IN" — pressed + post-tap states
+   - Pressed (pointerdown): data-pressed="true"  -> accent-soft fill behind outline
+   - Released (pointerup/leave): data-pressed cleared
+   - On click: data-state="requested" -> filled terracotta, label "Requested"
+   ============================================================ */
+document.querySelectorAll('.tap-im-in').forEach((btn) => {
+  const setPressed = (v) => {
+    if (btn.dataset.state === 'requested') return;
+    if (v) btn.dataset.pressed = 'true';
+    else delete btn.dataset.pressed;
+  };
+  btn.addEventListener('pointerdown', () => setPressed(true));
+  btn.addEventListener('pointerup',   () => setPressed(false));
+  btn.addEventListener('pointerleave',() => setPressed(false));
+  btn.addEventListener('pointercancel',() => setPressed(false));
+  btn.addEventListener('click', () => {
+    if (btn.dataset.state === 'requested') return;
+    delete btn.dataset.pressed;
+    btn.dataset.state = 'requested';
+    btn.textContent = 'Requested';
+  });
+});
+
+/* Dismissible confirm-specifics card on the plan screen */
+document.getElementById('confirm-dismiss')?.addEventListener('click', () => {
+  const card = document.getElementById('confirm-card');
+  if (card) card.style.display = 'none';
+});
+</script>
+</body>
+</html>
